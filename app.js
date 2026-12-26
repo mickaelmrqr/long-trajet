@@ -135,6 +135,7 @@ function afficher() {
   entete();
   const liste = $('liste');
   liste.textContent = '';
+  liste.classList.toggle('actif', !!enCours());
   for (const e of data.etapes) {
     const statut = e.etat === 'fait' ? 'Terminée' : e.etat === 'cours'
       ? (e.arrive ? 'En cours · arrivé à ' + hhmm(e.arrive) : e.eta ? 'En cours · arrivée vers ' + hhmm(Math.max(e.eta, Date.now())) : 'En cours')
@@ -180,6 +181,7 @@ function demarrer(e) {
     enregistrer();
   }
   afficher();
+  document.querySelector('#liste li.cours')?.scrollIntoView({ block: 'nearest' });
   calculer();
 }
 for (const id of ['waze', 'abrp']) $(id).addEventListener('click', () => {
@@ -190,6 +192,13 @@ $('o-fait').onclick = () => { choisie.etat = 'fait'; enregistrer(); $('d-ouvrir'
 $('o-supprimer').onclick = () => {
   if (!confirm(`Supprimer « ${choisie.nom} » ?`)) return;
   data.etapes = data.etapes.filter(x => x !== choisie);
+  enregistrer(); $('d-ouvrir').close(); afficher();
+};
+/** Toutes les étapes redeviennent « À venir ». */
+$('o-relancer').onclick = () => {
+  if (!confirm('Tout remettre en route ? Plus aucune étape ne sera terminée.')) return;
+  for (const x of data.etapes) Object.assign(x, { etat: 'avenir', clic: null, eta: null, arrive: null });
+  probleme = '';
   enregistrer(); $('d-ouvrir').close(); afficher();
 };
 $('o-modifier').onclick = () => { $('d-ouvrir').close(); formulaire(choisie); };
