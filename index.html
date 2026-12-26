@@ -58,9 +58,30 @@ dialog h2{margin:0 0 14px;font-size:22px;overflow-wrap:anywhere}
 .plein{background:var(--cyan);color:var(--fond);border-color:var(--cyan);font-weight:700}
 label{display:block;font-size:14px;color:var(--doux);margin:10px 0 4px}
 input{width:100%;min-height:50px;border-radius:12px;border:1px solid #6d4fd8;background:var(--fond);color:var(--texte);font:inherit;font-size:18px;padding:8px 12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo>div{min-width:0}
+input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0}
+.charge{white-space:pre-line;display:block;font-size:15px;font-weight:700;color:var(--texte)}
+.charge[hidden]{display:none}
+.fait .charge{color:var(--gris)}
 .aide{font-size:14px;color:var(--doux);line-height:1.45;margin:0 0 6px}
 .erreur{color:var(--rose);font-size:15px;min-height:20px;margin-top:8px}
-@media (prefers-reduced-motion:reduce){#curseur{transition:none}}
+/* Effets au survol et au clic */
+.etape,.petit,.gros-bouton,#plus{cursor:pointer;overflow:hidden;transition:transform .15s,filter .2s,background-color .2s,box-shadow .2s,border-color .2s}
+.etape,.petit,.gros-bouton{position:relative}
+@media (hover:hover){
+  li:not(.cours) .etape:hover{background:rgba(95,242,255,.12);transform:translateX(4px)}
+  li:not(.cours) .etape:hover .point{box-shadow:0 0 14px var(--cyan)}
+  .cours .etape:hover{filter:brightness(1.2);transform:translateX(4px)}
+  .gros-bouton:hover{filter:brightness(1.1);transform:translateY(-3px);box-shadow:0 8px 24px rgba(95,242,255,.45)}
+  .petit:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(95,242,255,.5);transform:translateY(-2px)}
+  #plus:hover{transform:rotate(90deg) scale(1.08);box-shadow:0 0 32px var(--cyan)}
+}
+.etape:active,li:not(.cours) .etape:active,.cours .etape:active,.petit:active,.gros-bouton:active{transform:scale(.96);filter:brightness(1.3)}
+#plus:active{transform:scale(.88);filter:brightness(1.3)}
+.onde{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);pointer-events:none;transform:scale(0);animation:onde .55s ease-out forwards}
+@keyframes onde{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#curseur,.etape,.petit,.gros-bouton,#plus{transition:none}.onde{display:none}}
 </style>
 </head>
 <body>
@@ -100,8 +121,14 @@ input{width:100%;min-height:50px;border-radius:12px;border:1px solid #6d4fd8;bac
     <input id="e-adresse" required autocomplete="street-address">
     <label for="e-nom">Nom (facultatif)</label>
     <input id="e-nom" autocomplete="off">
-    <label for="e-heure">Arrivée prévue</label>
-    <input id="e-heure" type="time" required>
+    <div class="duo">
+      <div><label for="e-heure">Arrivée prévue</label><input id="e-heure" type="time" required></div>
+      <div><label for="e-soc-arr">Charge arrivée (%)</label><input id="e-soc-arr" type="number" inputmode="numeric" min="0" max="100" step="1"></div>
+    </div>
+    <div class="duo">
+      <div><label for="e-h-dep">Départ après charge</label><input id="e-h-dep" type="time"></div>
+      <div><label for="e-soc-dep">Charge départ (%)</label><input id="e-soc-dep" type="number" inputmode="numeric" min="0" max="100" step="1"></div>
+    </div>
     <div class="petits">
       <button type="submit" class="petit plein">Enregistrer</button>
       <button type="button" class="petit" data-fermer>Annuler</button>

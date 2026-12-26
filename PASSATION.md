@@ -4,7 +4,9 @@ Ce fichier permet à un autre compte Claude (ou à une autre personne) de contin
 Il ne contient **aucun mot de passe, jeton ni clé**, et ne doit jamais en contenir : ce dépôt est public.
 
 ## Le besoin
-Appli téléphone : liste d'étapes (adresse, heure d'arrivée prévue). Au toucher d'une étape, la précédente passe
+Appli téléphone : liste d'étapes (adresse, heure d'arrivée prévue, et en option, saisis à la main : la charge prévue en %
+à l'arrivée et au départ après recharge, et l'heure de départ après recharge (champs `socArr`, `socDep`, `hDep`).
+Les boutons et les étapes ont un effet au survol et au toucher (onde). Au toucher d'une étape, la précédente passe
 en « Terminée », la choisie en « En cours », et elle s'ouvre dans **Waze ou ABRP**. En haut : avance ou retard
 (barre graduée -60 à +60 min). Maquette retenue : la n° 25, **verte en avance, rose en retard**.
 Maquettes : https://claude.ai/artifact/YJRxr9fkGDwAhmLXwHjbNt (privé au compte d'origine).

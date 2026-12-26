@@ -125,6 +125,12 @@ function entete() {
   $('phrase').textContent = phrase;
   barre(m);
 }
+const pourcent = v => v === '' ? null : Math.max(0, Math.min(100, Math.round(Number(v))));
+/** « Arrivée : 21 % » puis « Départ : 18:35 · 80 % », seulement ce qui est rempli. */
+function texteCharge(e) {
+  const depart = [e.hDep, e.socDep != null ? `${e.socDep} %` : ''].filter(Boolean).join(' · ');
+  return [e.socArr != null ? `Arrivée : ${e.socArr} %` : '', depart && `Départ : ${depart}`].filter(Boolean).join('\n');
+}
 function afficher() {
   entete();
   const liste = $('liste');
@@ -135,10 +141,13 @@ function afficher() {
       : 'À venir';
     const li = document.createElement('li');
     li.className = e.etat;
-    li.innerHTML = '<button class="etape"><span class="point"></span><span class="infos"><span class="nom"></span><span class="statut"></span></span><span class="heure"></span></button>';
+    li.innerHTML = '<button class="etape"><span class="point"></span><span class="infos"><span class="nom"></span><span class="statut"></span><span class="charge"></span></span><span class="heure"></span></button>';
     li.querySelector('.nom').textContent = e.nom;
     li.querySelector('.statut').textContent = statut;
     li.querySelector('.heure').textContent = e.heure;
+    const charge = texteCharge(e);
+    li.querySelector('.charge').textContent = charge;
+    li.querySelector('.charge').hidden = !charge;
     li.querySelector('button').onclick = () => ouvrir(e);
     liste.append(li);
   }
@@ -192,6 +201,9 @@ function formulaire(e) {
   $('e-adresse').value = e?.adresse || '';
   $('e-nom').value = e?.nom || '';
   $('e-heure').value = e?.heure || '';
+  $('e-soc-arr').value = e?.socArr ?? '';
+  $('e-soc-dep').value = e?.socDep ?? '';
+  $('e-h-dep').value = e?.hDep || '';
   $('d-etape').showModal();
 }
 $('plus').onclick = () => formulaire();
@@ -202,7 +214,7 @@ $('f-etape').onsubmit = async ev => {
   let e = modifiee;
   const nouvelleAdresse = !e || e.adresse !== adresse;
   if (!e) { e = { id: Date.now().toString(36), etat: 'avenir' }; data.etapes.push(e); }
-  Object.assign(e, { adresse, nom: $('e-nom').value.trim() || adresse.split(',')[0], heure: $('e-heure').value });
+  Object.assign(e, { adresse, nom: $('e-nom').value.trim() || adresse.split(',')[0], heure: $('e-heure').value, socArr: pourcent($('e-soc-arr').value), socDep: pourcent($('e-soc-dep').value), hDep: $('e-h-dep').value });
   if (nouvelleAdresse) Object.assign(e, { lat: null, lon: null, eta: null, arrive: null });
   enregistrer(); $('d-etape').close(); afficher();
   if (nouvelleAdresse && connecte()) {
@@ -260,6 +272,19 @@ $('c-vider').onclick = () => {
 };
 window.onGoogleLibraryLoad = () => { if ($('d-compte').open) { preparerBouton(); if (boutonPret) message(''); } };
 for (const b of document.querySelectorAll('[data-fermer]')) b.onclick = () => b.closest('dialog').close();
+
+/* ---------- Effet au clic : une onde part du doigt ---------- */
+document.addEventListener('touchstart', () => {}, { passive: true }); // active :active sur iPhone
+document.addEventListener('pointerdown', ev => {
+  const b = ev.target.closest('.etape, .petit, .gros-bouton, #plus');
+  if (!b) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+  const onde = document.createElement('span');
+  onde.className = 'onde';
+  Object.assign(onde.style, { width: d + 'px', height: d + 'px', left: ev.clientX - r.left - d / 2 + 'px', top: ev.clientY - r.top - d / 2 + 'px' });
+  b.append(onde);
+  setTimeout(() => onde.remove(), 600);
+});
 
 /* ---------- Démarrage ---------- */
 setInterval(() => {
