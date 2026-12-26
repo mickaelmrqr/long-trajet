@@ -17,7 +17,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--fond);color:var(--texte);font-family:'Exo 2',system-ui,sans-serif}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
-header{padding:calc(env(safe-area-inset-top) + 22px) 20px 8px}
+header{position:relative;padding:calc(env(safe-area-inset-top) + 22px) 20px 8px}
 #gros{font-size:60px;line-height:1;font-weight:800;color:var(--etat);text-shadow:0 0 20px var(--etat)}
 #phrase{font-size:18px;margin-top:4px;min-height:24px}
 .echelle{position:relative;height:52px;margin-top:10px}
@@ -66,8 +66,10 @@ input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width
 .fait .charge{color:var(--gris)}
 .aide{font-size:14px;color:var(--doux);line-height:1.45;margin:0 0 6px}
 .erreur{color:var(--rose);font-size:15px;min-height:20px;margin-top:8px}
+#compte{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:16px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1px solid #6d4fd8;background:var(--carte);color:var(--texte)}
+#compte svg{pointer-events:none}
 /* Effets au survol et au clic */
-.etape,.petit,.gros-bouton,#plus{cursor:pointer;overflow:hidden;transition:transform .15s,filter .2s,background-color .2s,box-shadow .2s,border-color .2s}
+.etape,.petit,.gros-bouton,#plus,#compte{cursor:pointer;overflow:hidden;transition:transform .15s,filter .2s,background-color .2s,box-shadow .2s,border-color .2s}
 .etape,.petit,.gros-bouton{position:relative}
 @media (hover:hover){
   li:not(.cours) .etape:hover{background:rgba(95,242,255,.12);transform:translateX(4px)}
@@ -76,17 +78,19 @@ input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width
   .gros-bouton:hover{filter:brightness(1.1);transform:translateY(-3px);box-shadow:0 8px 24px rgba(95,242,255,.45)}
   .petit:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(95,242,255,.5);transform:translateY(-2px)}
   #plus:hover{transform:rotate(90deg) scale(1.08);box-shadow:0 0 32px var(--cyan)}
+  #compte:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(95,242,255,.6);transform:scale(1.08)}
 }
 .etape:active,li:not(.cours) .etape:active,.cours .etape:active,.petit:active,.gros-bouton:active{transform:scale(.96);filter:brightness(1.3)}
-#plus:active{transform:scale(.88);filter:brightness(1.3)}
+#plus:active,#compte:active{transform:scale(.88);filter:brightness(1.3)}
 .onde{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);pointer-events:none;transform:scale(0);animation:onde .55s ease-out forwards}
 @keyframes onde{to{transform:scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){#curseur,.etape,.petit,.gros-bouton,#plus{transition:none}.onde{display:none}}
+@media (prefers-reduced-motion:reduce){#curseur,.etape,.petit,.gros-bouton,#plus,#compte{transition:none}.onde{display:none}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
+    <button type="button" id="compte" aria-label="Compte Google"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></button>
     <div id="gros">–</div>
     <div id="phrase" aria-live="polite"></div>
     <div class="echelle" aria-hidden="true">
@@ -133,7 +137,6 @@ input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width
       <button type="submit" class="petit plein">Enregistrer</button>
       <button type="button" class="petit" data-fermer>Annuler</button>
     </div>
-    <div class="petits"><button type="button" class="petit" id="e-compte">Compte</button></div>
   </form>
 </dialog>
 

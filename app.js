@@ -117,7 +117,7 @@ function entete() {
       if (probleme && !e.arrive) phrase += ' (ancien calcul)';
     } else {
       gros = '…';
-      phrase = !connecte() ? 'Connecte-toi avec Google (+ puis Compte)' : (probleme || 'Calcul du trajet…');
+      phrase = !connecte() ? 'Connecte-toi avec Google (bouton en haut à droite)' : (probleme || 'Calcul du trajet…');
     }
   }
   document.documentElement.style.setProperty('--etat', etat);
@@ -261,7 +261,7 @@ async function connexion(reponse) {
     message(String(err.message) === 'compte' ? 'Ce compte Google n\'est pas autorisé.' : 'Connexion impossible, réessaie.');
   }
 }
-$('e-compte').onclick = () => { $('d-etape').close(); ouvrirCompte(); };
+$('compte').onclick = () => ouvrirCompte();
 $('c-sortir').onclick = async () => {
   try { await api({ action: 'deconnexion' }); } catch {}
   oublierSession(); $('d-compte').close(); afficher();
@@ -276,7 +276,7 @@ for (const b of document.querySelectorAll('[data-fermer]')) b.onclick = () => b.
 /* ---------- Effet au clic : une onde part du doigt ---------- */
 document.addEventListener('touchstart', () => {}, { passive: true }); // active :active sur iPhone
 document.addEventListener('pointerdown', ev => {
-  const b = ev.target.closest('.etape, .petit, .gros-bouton, #plus');
+  const b = ev.target.closest('.etape, .petit, .gros-bouton, #plus, #compte');
   if (!b) return;
   const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
   const onde = document.createElement('span');
