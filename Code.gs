@@ -1,19 +1,24 @@
 /** Long Trajet : moteur (Google Apps Script).
- *  1. Exécuter une fois la fonction "installer" : elle affiche la clé d'accès.
+ *  Seul le compte Google qui a déployé le script est accepté.
+ *  1. Exécuter une fois la fonction "installer" et autoriser.
  *  2. Déployer > Nouveau déploiement > Application Web
  *     (Exécuter en tant que : Moi ; Accès : Tout le monde).
- *  Aucune clé n'est écrite dans ce fichier.
+ *     "Tout le monde" est nécessaire pour que l'appli puisse appeler le script :
+ *     c'est le script qui refuse les autres comptes.
+ *  Aucun mot de passe ni clé n'est écrit dans ce fichier.
  */
+const CLIENT_ID = '708412087248-qsgrh91rb42b4igqtkueiv8sps08c377.apps.googleusercontent.com'; // identifiant public, le même que Watson
+const DUREE_SESSION = 180 * 24 * 3600 * 1000;
 const PROPS = PropertiesService.getScriptProperties();
 
 function installer() {
-  let cle = PROPS.getProperty('CLE');
-  if (!cle) {
-    cle = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
-    PROPS.setProperty('CLE', cle);
-  }
-  Maps.newGeocoder().geocode('Paris'); // déclenche l'autorisation Google
-  Logger.log('Ta clé d\'accès Long Trajet : ' + cle);
+  UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=test', { muteHttpExceptions: true });
+  Logger.log('Prêt. Seul ce compte sera accepté : ' + proprietaire());
+}
+
+/** Pour fermer toutes les connexions (téléphone perdu, par exemple). */
+function deconnecterTout() {
+  PROPS.deleteProperty('SESSIONS');
 }
 
 function doGet() {
@@ -23,9 +28,9 @@ function doGet() {
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
-    const cle = PROPS.getProperty('CLE');
-    if (!cle || d.cle !== cle) return json({ ok: false, erreur: 'cle' });
-    if (d.action === 'ping') return json({ ok: true });
+    if (d.action === 'connexion') return json(connexion(d.jeton));
+    if (!sessionValide(d.session)) return json({ ok: false, erreur: 'session' });
+    if (d.action === 'deconnexion') return json(deconnexion(d.session));
     if (d.action === 'trajet') return json(trajet(d));
     if (d.action === 'geocode') return json(geocode(d.adresse));
     if (d.action === 'lire') return json(lire());
@@ -41,6 +46,49 @@ function json(o) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+/* ---------- Connexion : uniquement le propriétaire ---------- */
+function proprietaire() {
+  return String(Session.getEffectiveUser().getEmail()).toLowerCase();
+}
+
+/** Vérifie le jeton "Se connecter avec Google" et ouvre une session. */
+function connexion(jeton) {
+  const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(String(jeton)), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return { ok: false, erreur: 'jeton' };
+  const t = JSON.parse(r.getContentText());
+  const emis = t.iss === 'accounts.google.com' || t.iss === 'https://accounts.google.com';
+  if (t.aud !== CLIENT_ID || !emis || String(t.email_verified) !== 'true' || Number(t.exp) * 1000 < Date.now()) return { ok: false, erreur: 'jeton' };
+  const moi = proprietaire();
+  if (!moi || String(t.email).toLowerCase() !== moi) return { ok: false, erreur: 'compte' };
+  const session = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  const sessions = lireSessions();
+  sessions.push({ h: empreinte(session), fin: Date.now() + DUREE_SESSION });
+  PROPS.setProperty('SESSIONS', JSON.stringify(sessions.slice(-5)));
+  return { ok: true, session: session };
+}
+
+function empreinte(s) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s)));
+}
+
+function lireSessions() {
+  const s = PROPS.getProperty('SESSIONS');
+  return (s ? JSON.parse(s) : []).filter(x => x.fin > Date.now());
+}
+
+function sessionValide(session) {
+  if (!session) return false;
+  const h = empreinte(session);
+  return lireSessions().some(x => x.h === h);
+}
+
+function deconnexion(session) {
+  const h = empreinte(session);
+  PROPS.setProperty('SESSIONS', JSON.stringify(lireSessions().filter(x => x.h !== h)));
+  return { ok: true };
+}
+
+/* ---------- Trajet ---------- */
 /** Durée de route entre la position du téléphone et l'étape. */
 function trajet(d) {
   const f = Maps.newDirectionFinder()
@@ -70,7 +118,7 @@ function geocode(adresse) {
   return { ok: true, lat: x.geometry.location.lat, lon: x.geometry.location.lng, adresse: x.formatted_address };
 }
 
-/** Sauvegarde de la liste (la plus récente gagne). */
+/* ---------- Sauvegarde de la liste (la plus récente gagne) ---------- */
 function lire() {
   const s = PROPS.getProperty('ETAPES');
   return { ok: true, donnees: s ? JSON.parse(s) : null };

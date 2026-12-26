@@ -1,5 +1,5 @@
 // Garde l'appli disponible sans réseau : réseau d'abord, copie locale sinon.
-const CACHE = 'long-trajet-v1';
+const CACHE = 'long-trajet-v2';
 const FICHIERS = ['./', 'index.html', 'app.js', 'config.js', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n))))); self.clients.claim(); });

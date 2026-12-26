@@ -4,19 +4,22 @@ const lireLocal = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?
 const ecrireLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 let data = lireLocal('lt_donnees', { maj: 0, etapes: [] });
-let reglages = lireLocal('lt_reglages', { url: (window.LT_CONFIG || {}).API_URL || '', cle: '' });
+const CONFIG = window.LT_CONFIG || {};
+let session = lireLocal('lt_session', '');
 let position = null, choisie = null, modifiee = null, probleme = '', dernierCalcul = 0;
 
-const connecte = () => !!(reglages.url && reglages.cle);
+const connecte = () => !!(CONFIG.API_URL && session);
 const enCours = () => data.etapes.find(e => e.etat === 'cours');
 
-async function api(corps, avec = reglages) {
-  const r = await fetch(avec.url, {
+async function api(corps) {
+  const r = await fetch(CONFIG.API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ ...corps, cle: avec.cle })
+    body: JSON.stringify({ ...corps, session })
   });
-  return r.json();
+  const reponse = await r.json();
+  if (reponse.erreur === 'session' && session) { oublierSession(); afficher(); ouvrirCompte(); }
+  return reponse;
 }
 
 /* ---------- Sauvegarde ---------- */
@@ -74,7 +77,7 @@ async function calculer() {
     probleme = '';
     enregistrer();
   } catch (err) {
-    probleme = String(err.message) === 'cle' ? 'Clé d\'accès refusée' : 'Calcul impossible pour le moment';
+    probleme = String(err.message) === 'session' ? 'Reconnecte-toi avec Google' : 'Calcul impossible pour le moment';
   }
   afficher();
 }
@@ -114,7 +117,7 @@ function entete() {
       if (probleme && !e.arrive) phrase += ' (ancien calcul)';
     } else {
       gros = '…';
-      phrase = !connecte() ? 'Connecte ton script pour le calcul' : (probleme || 'Calcul du trajet…');
+      phrase = !connecte() ? 'Connecte-toi avec Google (+ puis Compte)' : (probleme || 'Calcul du trajet…');
     }
   }
   document.documentElement.style.setProperty('--etat', etat);
@@ -211,35 +214,51 @@ $('f-etape').onsubmit = async ev => {
   if (e.etat === 'cours') calculer();
 };
 
-/* ---------- Réglages ---------- */
-function ouvrirReglages() {
-  $('r-url').value = reglages.url;
-  $('r-cle').value = reglages.cle;
-  $('r-erreur').textContent = '';
-  $('d-reglages').showModal();
+/* ---------- Compte Google ---------- */
+function oublierSession() { session = ''; ecrireLocal('lt_session', ''); }
+function message(texte) { $('c-erreur').textContent = texte; }
+let boutonPret = false;
+function preparerBouton() {
+  if (boutonPret || !CONFIG.CLIENT_ID) return;
+  if (!window.google?.accounts?.id) return;
+  google.accounts.id.initialize({ client_id: CONFIG.CLIENT_ID, callback: connexion });
+  google.accounts.id.renderButton($('c-google'), { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: 'fr', width: 280 });
+  boutonPret = true;
 }
-$('e-reglages').onclick = () => { $('d-etape').close(); ouvrirReglages(); };
-$('f-reglages').onsubmit = async ev => {
-  ev.preventDefault();
-  const essai = { url: $('r-url').value.trim(), cle: $('r-cle').value.trim() };
-  if (!essai.url.startsWith('https://script.google.com/') || !essai.cle) {
-    $('r-erreur').textContent = 'Colle l\'adresse script.google.com et la clé.'; return;
-  }
-  $('r-erreur').textContent = 'Connexion…';
+function ouvrirCompte() {
+  if ($('d-compte').open) return;
+  $('c-google').hidden = !!session;
+  $('c-sortir').hidden = !session;
+  $('c-aide').textContent = session
+    ? 'Connecté. Seul ton compte Google est accepté.'
+    : 'Connecte-toi une fois : seul ton compte Google est accepté. Sans connexion, Waze et ABRP fonctionnent, mais pas le calcul d\'avance ou de retard.';
+  message(CONFIG.API_URL ? '' : 'Le script Google n\'est pas encore publié.');
+  $('d-compte').showModal();
+  preparerBouton();
+  if (!session && !boutonPret) message('Bouton Google indisponible : vérifie le réseau.');
+}
+async function connexion(reponse) {
+  message('Connexion…');
   try {
-    const r = await api({ action: 'ping' }, essai);
+    const r = await api({ action: 'connexion', jeton: reponse.credential });
     if (!r.ok) throw new Error(r.erreur);
-    reglages = essai; ecrireLocal('lt_reglages', reglages); probleme = '';
-    $('d-reglages').close();
+    session = r.session; ecrireLocal('lt_session', session); probleme = '';
+    $('d-compte').close();
     await synchroniser(); afficher(); calculer();
   } catch (err) {
-    $('r-erreur').textContent = String(err.message) === 'cle' ? 'Clé refusée.' : 'Script injoignable : vérifie l\'adresse et l\'accès « Tout le monde ».';
+    message(String(err.message) === 'compte' ? 'Ce compte Google n\'est pas autorisé.' : 'Connexion impossible, réessaie.');
   }
+}
+$('e-compte').onclick = () => { $('d-etape').close(); ouvrirCompte(); };
+$('c-sortir').onclick = async () => {
+  try { await api({ action: 'deconnexion' }); } catch {}
+  oublierSession(); $('d-compte').close(); afficher();
 };
-$('r-vider').onclick = () => {
+$('c-vider').onclick = () => {
   if (!confirm('Vider toute la liste ?')) return;
-  data.etapes = []; enregistrer(); $('d-reglages').close(); afficher();
+  data.etapes = []; enregistrer(); $('d-compte').close(); afficher();
 };
+window.onGoogleLibraryLoad = () => { if ($('d-compte').open) { preparerBouton(); if (boutonPret) message(''); } };
 for (const b of document.querySelectorAll('[data-fermer]')) b.onclick = () => b.closest('dialog').close();
 
 /* ---------- Démarrage ---------- */
@@ -257,4 +276,4 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 afficher();
 suivrePosition();
 synchroniser();
-if (!connecte() && !lireLocal('lt_vu', false)) { ecrireLocal('lt_vu', true); ouvrirReglages(); }
+if (CONFIG.API_URL && !session) ouvrirCompte();

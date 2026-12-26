@@ -51,6 +51,8 @@ dialog h2{margin:0 0 14px;font-size:22px;overflow-wrap:anywhere}
 .choix{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gros-bouton{display:flex;align-items:center;justify-content:center;min-height:88px;border-radius:20px;font-size:26px;font-weight:800;text-decoration:none;color:var(--fond)}
 #waze{background:var(--cyan)}#abrp{background:var(--vert)}
+#c-google{display:flex;justify-content:center;min-height:44px;margin-top:12px;color-scheme:light}
+#c-google[hidden],#c-sortir[hidden]{display:none}
 .petits{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .petit{flex:1;min-height:48px;border:1px solid #6d4fd8;border-radius:14px;background:transparent;color:var(--texte);font:inherit;font-size:16px}
 .plein{background:var(--cyan);color:var(--fond);border-color:var(--cyan);font-weight:700}
@@ -104,28 +106,24 @@ input{width:100%;min-height:50px;border-radius:12px;border:1px solid #6d4fd8;bac
       <button type="submit" class="petit plein">Enregistrer</button>
       <button type="button" class="petit" data-fermer>Annuler</button>
     </div>
-    <div class="petits"><button type="button" class="petit" id="e-reglages">Réglages</button></div>
+    <div class="petits"><button type="button" class="petit" id="e-compte">Compte</button></div>
   </form>
 </dialog>
 
-<dialog id="d-reglages">
-  <form id="f-reglages">
-    <h2>Connexion à ton script Google</h2>
-    <p class="aide">Sans connexion, les étapes s'ouvrent dans Waze et ABRP, mais l'avance et le retard ne sont pas calculés.</p>
-    <label for="r-url">Adresse de l'application Web (finit par /exec)</label>
-    <input id="r-url" type="url" autocomplete="off" autocapitalize="off">
-    <label for="r-cle">Clé d'accès</label>
-    <input id="r-cle" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div class="erreur" id="r-erreur" role="alert"></div>
-    <div class="petits">
-      <button type="submit" class="petit plein">Connecter</button>
-      <button type="button" class="petit" data-fermer>Plus tard</button>
-    </div>
-    <div class="petits"><button type="button" class="petit" id="r-vider">Vider la liste</button></div>
-  </form>
+<dialog id="d-compte">
+  <h2>Ton compte Google</h2>
+  <p class="aide" id="c-aide"></p>
+  <div id="c-google"></div>
+  <div class="erreur" id="c-erreur" role="alert"></div>
+  <div class="petits">
+    <button type="button" class="petit" id="c-sortir">Se déconnecter</button>
+    <button type="button" class="petit" id="c-vider">Vider la liste</button>
+    <button type="button" class="petit" data-fermer autofocus>Fermer</button>
+  </div>
 </dialog>
 
 <script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
 <script src="app.js"></script>
 </body>
 </html>
