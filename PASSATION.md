@@ -7,7 +7,7 @@ Il ne contient **aucun mot de passe, jeton ni clé**, et ne doit jamais en conte
 Appli téléphone : liste d'étapes (adresse, heure d'arrivée prévue, et en option, saisis à la main : la charge prévue en %
 à l'arrivée et au départ après recharge, et l'heure de départ après recharge (champs `socArr`, `socDep`, `hDep`).
 Les boutons et les étapes ont un effet au survol et au toucher (onde).
-L'étape en cours s'affiche en grand, les autres en petit. Au toucher d'une étape, « Tout remettre en route »
+L'étape en cours s'affiche en grand, la suivante en taille intermédiaire, les autres en petit. Au toucher d'une étape, « Tout remettre en route »
 repasse toutes les étapes en « À venir ». Le compte Google s'ouvre par le bouton en haut à droite.
 Glisser vers le bas actualise : dernière version, synchronisation et nouveau calcul. Au toucher d'une étape, la précédente passe
 en « Terminée », la choisie en « En cours », et elle s'ouvre dans **Waze ou ABRP**. En haut : avance ou retard

@@ -136,12 +136,14 @@ function afficher() {
   const liste = $('liste');
   liste.textContent = '';
   liste.classList.toggle('actif', !!enCours());
+  const i = data.etapes.indexOf(enCours());
+  const suivante = i < 0 ? null : data.etapes.slice(i + 1).find(x => x.etat !== 'fait');
   for (const e of data.etapes) {
     const statut = e.etat === 'fait' ? 'Terminée' : e.etat === 'cours'
       ? (e.arrive ? 'En cours · arrivé à ' + hhmm(e.arrive) : e.eta ? 'En cours · arrivée vers ' + hhmm(Math.max(e.eta, Date.now())) : 'En cours')
       : 'À venir';
     const li = document.createElement('li');
-    li.className = e.etat;
+    li.className = e === suivante ? e.etat + ' suivante' : e.etat;
     li.innerHTML = '<button class="etape"><span class="point"></span><span class="infos"><span class="nom"></span><span class="statut"></span><span class="charge"></span></span><span class="heure"></span></button>';
     li.querySelector('.nom').textContent = e.nom;
     li.querySelector('.statut').textContent = statut;
