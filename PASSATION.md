@@ -7,10 +7,11 @@ Il ne contient **aucun mot de passe, jeton ni clé**, et ne doit jamais en conte
 Appli téléphone : liste d'étapes (adresse, heure d'arrivée prévue, et en option, saisis à la main : la charge prévue en %
 à l'arrivée et au départ après recharge, et l'heure de départ après recharge (champs `socArr`, `socDep`, `hDep`).
 Les boutons et les étapes ont un effet au survol et au toucher (onde).
-L'étape en cours s'affiche en grand, la suivante en taille intermédiaire, les autres en petit. Au toucher d'une étape, « Tout remettre en route »
-repasse toutes les étapes en « À venir ». Le compte Google s'ouvre par le bouton en haut à droite.
-Glisser vers le bas actualise : dernière version, synchronisation et nouveau calcul. Au toucher d'une étape, la précédente passe
-en « Terminée », la choisie en « En cours », et elle s'ouvre dans **Waze, ABRP ou Google Maps** (les actions sous ces trois boutons sont des icônes). En haut : avance ou retard
+L'étape en cours s'affiche en grand, la suivante en taille intermédiaire, les autres en petit. Un bouton en bas de l'écran démarre la première étape puis passe à la suivante : on choisit
+**Waze, ABRP ou Google Maps**, la précédente passe en « Terminée » et la nouvelle en « En cours ». Après la dernière, il devient
+« Terminer le trajet ». Toucher une étape permet seulement de la modifier, de la supprimer ou de tout remettre à zéro
+(icônes). Le compte Google s'ouvre par le bouton en haut à droite.
+Glisser vers le bas actualise : dernière version, synchronisation et nouveau calcul. En haut : avance ou retard
 (barre graduée -60 à +60 min). Maquette retenue : la n° 25, **verte en avance, rose en retard**, sur fond anthracite (`#17191c`).
 Maquettes : https://claude.ai/artifact/YJRxr9fkGDwAhmLXwHjbNt (privé au compte d'origine).
 

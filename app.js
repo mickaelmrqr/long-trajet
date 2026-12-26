@@ -95,6 +95,15 @@ const duree = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 6
 const hhmm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
 /* ---------- Affichage ---------- */
+/** La prochaine étape à faire : après celle en cours, sinon la première pas terminée. */
+const prochaine = () => data.etapes.slice(data.etapes.indexOf(enCours()) + 1).find(x => x.etat !== 'fait');
+/** Le bouton du bas : démarrer, passer à la suivante, ou terminer après la dernière. */
+function boutonSuite() {
+  const c = enCours(), n = prochaine();
+  $('suite').hidden = !n && !c;
+  $('suite-titre').textContent = !n ? 'Terminer le trajet' : data.etapes.some(x => x.etat !== 'avenir') ? 'Étape suivante' : 'Démarrer';
+  $('suite-nom').textContent = (n || c)?.nom || '';
+}
 function barre(minutes) {
   const borne = Math.max(-60, Math.min(60, minutes));
   const x = 50 + borne / 60 * 46;
@@ -104,7 +113,7 @@ function barre(minutes) {
 }
 function entete() {
   const e = enCours();
-  let gros = '–', phrase = 'Touche une étape pour partir', etat = 'var(--cyan)', m = 0;
+  let gros = '–', phrase = 'Appuie sur le bouton en bas pour partir', etat = 'var(--cyan)', m = 0;
   if (!data.etapes.length) phrase = 'Ajoute ta première étape';
   else if (!e && data.etapes.every(x => x.etat === 'fait')) phrase = 'Toutes les étapes sont terminées';
   if (e) {
@@ -136,8 +145,7 @@ function afficher() {
   const liste = $('liste');
   liste.textContent = '';
   liste.classList.toggle('actif', !!enCours());
-  const i = data.etapes.indexOf(enCours());
-  const suivante = i < 0 ? null : data.etapes.slice(i + 1).find(x => x.etat !== 'fait');
+  const suivante = enCours() ? prochaine() : null;
   for (const e of data.etapes) {
     const statut = e.etat === 'fait' ? 'Terminée' : e.etat === 'cours'
       ? (e.arrive ? 'En cours · arrivé à ' + hhmm(e.arrive) : e.eta ? 'En cours · arrivée vers ' + hhmm(Math.max(e.eta, Date.now())) : 'En cours')
@@ -155,6 +163,7 @@ function afficher() {
     liste.append(li);
   }
   $('vide').hidden = data.etapes.length > 0;
+  boutonSuite();
 }
 
 /* ---------- Ouvrir dans Waze, ABRP ou Google Maps ---------- */
@@ -171,11 +180,22 @@ const lienMaps = e => 'https://www.google.com/maps/dir/?api=1&travelmode=driving
 function ouvrir(e) {
   choisie = e;
   $('o-titre').textContent = e.nom;
+  $('d-ouvrir').showModal();
+}
+function choisirAppli(e) {
+  choisie = e;
+  $('n-titre').textContent = e.nom;
   $('waze').href = lienWaze(e);
   $('abrp').href = lienAbrp(e);
   $('maps').href = lienMaps(e);
-  $('d-ouvrir').showModal();
+  $('d-nav').showModal();
 }
+$('suite').onclick = () => {
+  const n = prochaine(), c = enCours();
+  if (n) return choisirAppli(n);
+  if (!c || !confirm(`Terminer « ${c.nom} » et le trajet ?`)) return;
+  c.etat = 'fait'; enregistrer(); afficher();
+};
 /** La précédente passe en terminée, la choisie en cours. */
 function demarrer(e) {
   if (e.etat !== 'cours') {
@@ -191,9 +211,8 @@ function demarrer(e) {
 }
 for (const id of ['waze', 'abrp', 'maps']) $(id).addEventListener('click', () => {
   const e = choisie;
-  setTimeout(() => { $('d-ouvrir').close(); demarrer(e); }, 0); // le lien s'ouvre d'abord
+  setTimeout(() => { $('d-nav').close(); demarrer(e); }, 0); // le lien s'ouvre d'abord
 });
-$('o-fait').onclick = () => { choisie.etat = 'fait'; enregistrer(); $('d-ouvrir').close(); afficher(); };
 $('o-supprimer').onclick = () => {
   if (!confirm(`Supprimer « ${choisie.nom} » ?`)) return;
   data.etapes = data.etapes.filter(x => x !== choisie);
@@ -201,7 +220,7 @@ $('o-supprimer').onclick = () => {
 };
 /** Toutes les étapes redeviennent « À venir ». */
 $('o-relancer').onclick = () => {
-  if (!confirm('Tout remettre en route ? Plus aucune étape ne sera terminée.')) return;
+  if (!confirm('Tout remettre à zéro ? Plus aucune étape ne sera terminée.')) return;
   for (const x of data.etapes) Object.assign(x, { etat: 'avenir', clic: null, eta: null, arrive: null });
   probleme = '';
   enregistrer(); $('d-ouvrir').close(); afficher();
@@ -290,7 +309,7 @@ for (const b of document.querySelectorAll('[data-fermer]')) b.onclick = () => b.
 /* ---------- Effet au clic : une onde part du doigt ---------- */
 document.addEventListener('touchstart', () => {}, { passive: true }); // active :active sur iPhone
 document.addEventListener('pointerdown', ev => {
-  const b = ev.target.closest('.etape, .petit, .gros-bouton, #plus, #compte');
+  const b = ev.target.closest('.etape, .petit, .gros-bouton, #suite, #plus, #compte');
   if (!b) return;
   const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
   const onde = document.createElement('span');

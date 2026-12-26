@@ -62,12 +62,17 @@ main{flex:1;overflow-y:auto;padding:6px 14px calc(env(safe-area-inset-bottom) + 
 .actif li.suivante .heure{font-size:28px}
 .vide{text-align:center;color:var(--doux);padding:48px 24px;font-size:17px;line-height:1.5}
 #plus{position:fixed;right:max(18px,calc(50% - 242px));bottom:calc(env(safe-area-inset-bottom) + 18px);width:58px;height:58px;border-radius:50%;border:0;background:var(--cyan);color:var(--fond);font-size:32px;line-height:1;box-shadow:0 0 20px rgba(95,242,255,.6)}
+#suite{position:fixed;left:max(18px,calc(50% - 242px));width:calc(min(100%,520px) - 106px);bottom:calc(env(safe-area-inset-bottom) + 18px);height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;border:0;border-radius:29px;background:var(--cyan);color:var(--fond);font:inherit;box-shadow:0 4px 18px rgba(0,0,0,.55)}
+#suite[hidden]{display:none}
+#suite-titre{font-size:19px;font-weight:800;line-height:1.2}
+#suite-nom{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;opacity:.75;line-height:1.2}
 dialog{width:100%;max-width:520px;margin:auto auto 0;border:0;border-radius:28px 28px 0 0;background:var(--carte);color:var(--texte);padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);font:inherit}
 dialog::backdrop{background:rgba(0,0,0,.68)}
 dialog h2{margin:0 0 14px;font-size:22px;overflow-wrap:anywhere}
 .choix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.gros-bouton{display:flex;align-items:center;justify-content:center;min-height:88px;border-radius:20px;font-size:23px;font-weight:800;text-decoration:none;color:var(--fond)}
-#waze{background:var(--cyan)}#abrp{background:var(--vert)}#maps{background:#ffc857}
+.gros-bouton{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;min-height:104px;border-radius:20px;font-size:21px;font-weight:800;text-decoration:none;color:var(--fond)}
+.gros-bouton svg{width:36px;height:36px;pointer-events:none}
+#waze{background:var(--cyan)}#abrp{background:#ff5252}#maps{background:var(--vert)}
 #c-google{display:flex;justify-content:center;min-height:44px;margin-top:12px;color-scheme:light}
 #c-google[hidden],#c-sortir[hidden]{display:none}
 .petits{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -98,7 +103,7 @@ main{overscroll-behavior:contain}
 #tirer.charge .fleche{animation:tourne .8s linear infinite}
 @keyframes tourne{to{transform:rotate(360deg)}}
 /* Effets au survol et au clic */
-.etape,.petit,.gros-bouton,#plus,#compte{cursor:pointer;overflow:hidden;transition:transform .15s,filter .2s,background-color .2s,box-shadow .2s,border-color .2s}
+.etape,.petit,.gros-bouton,#suite,#plus,#compte{cursor:pointer;overflow:hidden;transition:transform .15s,filter .2s,background-color .2s,box-shadow .2s,border-color .2s}
 .etape,.petit,.gros-bouton{position:relative}
 @media (hover:hover){
   li:not(.cours) .etape:hover{background:rgba(95,242,255,.12);transform:translateX(4px)}
@@ -106,14 +111,15 @@ main{overscroll-behavior:contain}
   .cours .etape:hover{filter:brightness(1.2);transform:translateX(4px)}
   .gros-bouton:hover{filter:brightness(1.1);transform:translateY(-3px);box-shadow:0 8px 24px rgba(95,242,255,.45)}
   .petit:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(95,242,255,.5);transform:translateY(-2px)}
+  #suite:hover{filter:brightness(1.1)}
   #plus:hover{transform:rotate(90deg) scale(1.08);box-shadow:0 0 32px var(--cyan)}
   #compte:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(95,242,255,.6);transform:scale(1.08)}
 }
-.etape:active,li:not(.cours) .etape:active,.cours .etape:active,.petit:active,.gros-bouton:active{transform:scale(.96);filter:brightness(1.3)}
+.etape:active,li:not(.cours) .etape:active,.cours .etape:active,.petit:active,.gros-bouton:active,#suite:active{transform:scale(.96);filter:brightness(1.3)}
 #plus:active,#compte:active{transform:scale(.88);filter:brightness(1.3)}
 .onde{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);pointer-events:none;transform:scale(0);animation:onde .55s ease-out forwards}
 @keyframes onde{to{transform:scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){#curseur,.etape,.petit,.gros-bouton,#plus,#compte{transition:none}.onde{display:none}}
+@media (prefers-reduced-motion:reduce){#curseur,.etape,.petit,.gros-bouton,#suite,#plus,#compte{transition:none}.onde{display:none}}
 </style>
 </head>
 <body>
@@ -131,23 +137,28 @@ main{overscroll-behavior:contain}
     </div>
   </header>
   <main><ul id="liste"></ul><div id="vide" class="vide" hidden>Aucune étape.<br>Touche le bouton + pour ajouter la première.</div></main>
+  <button type="button" id="suite" hidden><span id="suite-titre"></span><span id="suite-nom"></span></button>
   <button id="plus" aria-label="Ajouter une étape">+</button>
 </div>
 
 <dialog id="d-ouvrir">
   <h2 id="o-titre"></h2>
-  <div class="choix">
-    <a id="waze" class="gros-bouton" target="_blank" rel="noopener">Waze</a>
-    <a id="abrp" class="gros-bouton" target="_blank" rel="noopener">ABRP</a>
-    <a id="maps" class="gros-bouton" target="_blank" rel="noopener">Maps</a>
-  </div>
   <div class="petits icones">
     <button type="button" class="petit icone" id="o-modifier" aria-label="Modifier" title="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5a2.1 2.1 0 013 3L8 19z"/><path d="M14 7l3 3"/></svg></button>
-    <button type="button" class="petit icone" id="o-fait" aria-label="Marquer terminée" title="Marquer terminée"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg></button>
-    <button type="button" class="petit icone" id="o-relancer" aria-label="Tout remettre en route" title="Tout remettre en route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
     <button type="button" class="petit icone danger" id="o-supprimer" aria-label="Supprimer" title="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    <button type="button" class="petit icone" id="o-relancer" aria-label="Tout remettre à zéro" title="Tout remettre à zéro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
     <button type="button" class="petit icone" data-fermer aria-label="Fermer" title="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
+</dialog>
+
+<dialog id="d-nav">
+  <h2 id="n-titre"></h2>
+  <div class="choix">
+    <a id="waze" class="gros-bouton" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z"/></svg><span>Waze</span></a>
+    <a id="abrp" class="gros-bouton" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M12 9l-3 3.5h3.5l-2.5 3"/></svg><span>ABRP</span></a>
+    <a id="maps" class="gros-bouton" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6-7-11.5a7 7 0 0114 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Maps</span></a>
+  </div>
+  <div class="petits icones"><button type="button" class="petit icone" data-fermer aria-label="Annuler" title="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 </dialog>
 
 <dialog id="d-etape">
