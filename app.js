@@ -295,6 +295,49 @@ document.addEventListener('pointerdown', ev => {
   setTimeout(() => onde.remove(), 600);
 });
 
+/* ---------- Tirer vers le bas pour actualiser ---------- */
+const SEUIL = 110;
+let depart = null, tire = 0, actualisation = false;
+function bulleTirer(d) {
+  const b = $('tirer');
+  b.style.opacity = d > 0 ? Math.min(1, d / SEUIL) : '';
+  b.style.transform = d > 0 ? `translate(-50%, ${(Math.min(d, 160) - SEUIL) * .5}px)` : '';
+  b.classList.toggle('pret', d >= SEUIL);
+  $('tirer-texte').textContent = d >= SEUIL ? 'Relâche pour actualiser' : 'Tire pour actualiser';
+}
+document.addEventListener('touchstart', ev => {
+  const libre = !actualisation && ev.touches.length === 1 && !document.querySelector('dialog[open]') && document.querySelector('main').scrollTop <= 0;
+  depart = libre ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null;
+  tire = 0;
+}, { passive: true });
+document.addEventListener('touchmove', ev => {
+  if (!depart) return;
+  const dx = ev.touches[0].clientX - depart.x, dy = ev.touches[0].clientY - depart.y;
+  if (!tire && (dy <= 0 || Math.abs(dx) > dy)) { if (Math.abs(dx) > 10 || dy < -10) depart = null; return; }
+  tire = Math.max(0, dy);
+  if (ev.cancelable) ev.preventDefault();
+  bulleTirer(tire);
+}, { passive: false });
+document.addEventListener('touchend', () => {
+  if (!depart) return;
+  const assez = tire >= SEUIL;
+  depart = null; tire = 0;
+  if (assez) actualiser(); else bulleTirer(0);
+});
+document.addEventListener('touchcancel', () => { depart = null; tire = 0; bulleTirer(0); });
+/** Va chercher la dernière version, puis recharge (ce qui resynchronise et recalcule). */
+async function actualiser() {
+  actualisation = true;
+  bulleTirer(SEUIL);
+  $('tirer').classList.replace('pret', 'charge');
+  $('tirer-texte').textContent = 'Actualisation…';
+  try {
+    const fichiers = Promise.all(['./', 'index.html', 'app.js', 'config.js'].map(f => fetch(f, { cache: 'reload' })));
+    await Promise.race([fichiers, new Promise(ok => setTimeout(ok, 6000))]);
+  } catch {}
+  location.reload();
+}
+
 /* ---------- Démarrage ---------- */
 setInterval(() => {
   if (document.hidden) return;
