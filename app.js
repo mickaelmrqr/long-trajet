@@ -157,7 +157,7 @@ function afficher() {
   $('vide').hidden = data.etapes.length > 0;
 }
 
-/* ---------- Ouvrir dans Waze ou ABRP ---------- */
+/* ---------- Ouvrir dans Waze, ABRP ou Google Maps ---------- */
 const lienWaze = e => e.lat != null
   ? `https://waze.com/ul?ll=${e.lat}%2C${e.lon}&navigate=yes`
   : `https://waze.com/ul?q=${encodeURIComponent(e.adresse)}&navigate=yes`;
@@ -166,11 +166,14 @@ function lienAbrp(e) {
   const points = position ? [{ address: 'Ma position', lat: position.lat, lon: position.lon }, arrivee] : [arrivee];
   return 'https://abetterrouteplanner.com/?destinations=' + encodeURIComponent(JSON.stringify(points));
 }
+const lienMaps = e => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='
+  + encodeURIComponent(e.lat != null ? `${e.lat},${e.lon}` : e.adresse);
 function ouvrir(e) {
   choisie = e;
   $('o-titre').textContent = e.nom;
   $('waze').href = lienWaze(e);
   $('abrp').href = lienAbrp(e);
+  $('maps').href = lienMaps(e);
   $('d-ouvrir').showModal();
 }
 /** La précédente passe en terminée, la choisie en cours. */
@@ -186,7 +189,7 @@ function demarrer(e) {
   document.querySelector('#liste li.cours')?.scrollIntoView({ block: 'nearest' });
   calculer();
 }
-for (const id of ['waze', 'abrp']) $(id).addEventListener('click', () => {
+for (const id of ['waze', 'abrp', 'maps']) $(id).addEventListener('click', () => {
   const e = choisie;
   setTimeout(() => { $('d-ouvrir').close(); demarrer(e); }, 0); // le lien s'ouvre d'abord
 });

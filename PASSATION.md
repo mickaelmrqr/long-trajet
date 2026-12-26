@@ -10,7 +10,7 @@ Les boutons et les étapes ont un effet au survol et au toucher (onde).
 L'étape en cours s'affiche en grand, la suivante en taille intermédiaire, les autres en petit. Au toucher d'une étape, « Tout remettre en route »
 repasse toutes les étapes en « À venir ». Le compte Google s'ouvre par le bouton en haut à droite.
 Glisser vers le bas actualise : dernière version, synchronisation et nouveau calcul. Au toucher d'une étape, la précédente passe
-en « Terminée », la choisie en « En cours », et elle s'ouvre dans **Waze ou ABRP**. En haut : avance ou retard
+en « Terminée », la choisie en « En cours », et elle s'ouvre dans **Waze, ABRP ou Google Maps** (les actions sous ces trois boutons sont des icônes). En haut : avance ou retard
 (barre graduée -60 à +60 min). Maquette retenue : la n° 25, **verte en avance, rose en retard**, sur fond anthracite (`#17191c`).
 Maquettes : https://claude.ai/artifact/YJRxr9fkGDwAhmLXwHjbNt (privé au compte d'origine).
 
@@ -22,7 +22,7 @@ Maquettes : https://claude.ai/artifact/YJRxr9fkGDwAhmLXwHjbNt (privé au compte 
 | Fichier | Rôle |
 |---|---|
 | `index.html` | écran et styles |
-| `app.js` | logique (étapes, calcul, liens Waze / ABRP, synchronisation) |
+| `app.js` | logique (étapes, calcul, liens Waze / ABRP / Maps, synchronisation) |
 | `config.js` | adresse publiée du script et identifiant « Se connecter avec Google » (publics) |
 | `sw.js`, `manifest.webmanifest`, icônes | installation sur l'écran d'accueil, secours hors réseau |
 | `Code.gs`, `appsscript.json` | copie du script Google |
@@ -61,7 +61,7 @@ Pas de mot de passe à transmettre :
 - [x] GitHub Pages activé
 - [x] Projet Apps Script créé, autorisé et déployé
 - [ ] Essai réel sur le téléphone : connexion Google (surtout depuis l'icône de l'écran d'accueil),
-      position, calcul, ouverture de Waze et ABRP
+      position, calcul, ouverture de Waze, ABRP et Maps
 
 ## Pistes pour la suite (non faites)
 - % de batterie : API Telemetry d'Iternio (clé à demander à contact@iternio.com), à garder côté script, jamais dans GitHub.
