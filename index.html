@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#110a26">
+<meta name="theme-color" content="#17191c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Long Trajet">
@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;700;800&display=swap">
 <title>Long Trajet</title>
 <style>
-:root{--fond:#110a26;--carte:#1a1238;--texte:#f3edff;--doux:#c4bfda;--vert:#3dff8f;--rose:#ff5fb8;--cyan:#5ff2ff;--gris:#8f84b8;--etat:var(--vert)}
+:root{--fond:#17191c;--carte:#22252a;--texte:#f2f3f5;--doux:#c3c6cd;--vert:#3dff8f;--rose:#ff5fb8;--cyan:#5ff2ff;--gris:#8a909a;--etat:var(--vert)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--fond);color:var(--texte);font-family:'Exo 2',system-ui,sans-serif}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
@@ -21,14 +21,14 @@ header{position:relative;padding:calc(env(safe-area-inset-top) + 22px) 20px 8px}
 #gros{font-size:60px;line-height:1;font-weight:800;color:var(--etat);text-shadow:0 0 20px var(--etat)}
 #phrase{font-size:18px;margin-top:4px;min-height:24px}
 .echelle{position:relative;height:52px;margin-top:10px}
-.rail{position:absolute;left:0;right:0;top:10px;height:6px;border-radius:3px;background:#2a1c52}
+.rail{position:absolute;left:0;right:0;top:10px;height:6px;border-radius:3px;background:#30343b}
 #remplissage{position:absolute;top:10px;height:6px;background:var(--etat);box-shadow:0 0 14px var(--etat)}
 .tick{position:absolute;top:4px;width:2px;height:18px;margin-left:-1px;background:var(--gris)}
 .num{position:absolute;top:30px;transform:translateX(-50%);font-size:13px;color:var(--doux)}
 #curseur{position:absolute;top:0;width:26px;height:26px;margin-left:-13px;border-radius:50%;border:5px solid var(--etat);background:#fff;box-shadow:0 0 18px var(--etat);transition:left .6s}
 main{flex:1;overflow-y:auto;padding:6px 14px calc(env(safe-area-inset-bottom) + 96px)}
 #liste{position:relative;list-style:none;margin:0;padding:0}
-#liste:before{content:"";position:absolute;left:25px;top:36px;bottom:36px;width:4px;background:#4a3a8a}
+#liste:before{content:"";position:absolute;left:25px;top:36px;bottom:36px;width:4px;background:#474d57}
 #liste li{position:relative}
 .etape{width:100%;min-height:76px;display:flex;align-items:center;gap:16px;border:0;border-radius:18px;padding:8px 14px;background:transparent;color:inherit;font:inherit;text-align:left}
 .point{flex:none;width:26px;height:26px;border-radius:50%;border:5px solid var(--cyan);background:var(--fond)}
@@ -63,7 +63,7 @@ main{flex:1;overflow-y:auto;padding:6px 14px calc(env(safe-area-inset-bottom) + 
 .vide{text-align:center;color:var(--doux);padding:48px 24px;font-size:17px;line-height:1.5}
 #plus{position:fixed;right:max(18px,calc(50% - 242px));bottom:calc(env(safe-area-inset-bottom) + 18px);width:58px;height:58px;border-radius:50%;border:0;background:var(--cyan);color:var(--fond);font-size:32px;line-height:1;box-shadow:0 0 20px rgba(95,242,255,.6)}
 dialog{width:100%;max-width:520px;margin:auto auto 0;border:0;border-radius:28px 28px 0 0;background:var(--carte);color:var(--texte);padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);font:inherit}
-dialog::backdrop{background:rgba(5,3,14,.7)}
+dialog::backdrop{background:rgba(0,0,0,.68)}
 dialog h2{margin:0 0 14px;font-size:22px;overflow-wrap:anywhere}
 .choix{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gros-bouton{display:flex;align-items:center;justify-content:center;min-height:88px;border-radius:20px;font-size:26px;font-weight:800;text-decoration:none;color:var(--fond)}
@@ -71,10 +71,10 @@ dialog h2{margin:0 0 14px;font-size:22px;overflow-wrap:anywhere}
 #c-google{display:flex;justify-content:center;min-height:44px;margin-top:12px;color-scheme:light}
 #c-google[hidden],#c-sortir[hidden]{display:none}
 .petits{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.petit{flex:1 1 auto;padding:0 10px;min-height:48px;border:1px solid #6d4fd8;border-radius:14px;background:transparent;color:var(--texte);font:inherit;font-size:16px}
+.petit{flex:1 1 auto;padding:0 10px;min-height:48px;border:1px solid #565d69;border-radius:14px;background:transparent;color:var(--texte);font:inherit;font-size:16px}
 .plein{background:var(--cyan);color:var(--fond);border-color:var(--cyan);font-weight:700}
 label{display:block;font-size:14px;color:var(--doux);margin:10px 0 4px}
-input{width:100%;min-height:50px;border-radius:12px;border:1px solid #6d4fd8;background:var(--fond);color:var(--texte);font:inherit;font-size:18px;padding:8px 12px}
+input{width:100%;min-height:50px;border-radius:12px;border:1px solid #565d69;background:var(--fond);color:var(--texte);font:inherit;font-size:18px;padding:8px 12px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .duo>div{min-width:0}
 input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0}
@@ -83,7 +83,7 @@ input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width
 .fait .charge{color:var(--gris)}
 .aide{font-size:14px;color:var(--doux);line-height:1.45;margin:0 0 6px}
 .erreur{color:var(--rose);font-size:15px;min-height:20px;margin-top:8px}
-#compte{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:16px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1px solid #6d4fd8;background:var(--carte);color:var(--texte)}
+#compte{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:16px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1px solid #565d69;background:var(--carte);color:var(--texte)}
 #compte svg{pointer-events:none}
 /* Tirer vers le bas pour actualiser */
 html,body{overscroll-behavior:none}

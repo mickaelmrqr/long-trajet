@@ -11,7 +11,7 @@ L'étape en cours s'affiche en grand, la suivante en taille intermédiaire, les 
 repasse toutes les étapes en « À venir ». Le compte Google s'ouvre par le bouton en haut à droite.
 Glisser vers le bas actualise : dernière version, synchronisation et nouveau calcul. Au toucher d'une étape, la précédente passe
 en « Terminée », la choisie en « En cours », et elle s'ouvre dans **Waze ou ABRP**. En haut : avance ou retard
-(barre graduée -60 à +60 min). Maquette retenue : la n° 25, **verte en avance, rose en retard**.
+(barre graduée -60 à +60 min). Maquette retenue : la n° 25, **verte en avance, rose en retard**, sur fond anthracite (`#17191c`).
 Maquettes : https://claude.ai/artifact/YJRxr9fkGDwAhmLXwHjbNt (privé au compte d'origine).
 
 ## Où est le code
